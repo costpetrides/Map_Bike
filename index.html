@@ -13,11 +13,22 @@
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.22.0/dist/maplibre-gl.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+  <style>
+    .layout.panel-collapsed > .panel { display: none; }
+    .panel-toggle { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: 1px solid #42545d; border-radius: 5px; background: #25313a; color: #c9dae1; }
+    .panel-toggle:hover { background: #34434c; }
+    .panel-toggle svg { width: 16px; height: 16px; }
+    .panel-collapsed .panel-toggle svg { transform: rotate(180deg); }
+    @media (max-width: 650px) {
+      .panel-toggle svg { transform: rotate(-90deg); }
+      .panel-collapsed .panel-toggle svg { transform: rotate(90deg); }
+    }
+  </style>
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
 <div class="layout">
-  <aside class="panel">
+  <aside class="panel" id="control-panel">
     <header class="header">
       <div class="brand"><span class="brandmark">≈</span> MAP_BIKE <span class="brandnote">LAB / 01</span></div>
       <h1>Fluid diffusion<br>on real roads.</h1>
@@ -72,10 +83,22 @@
   </aside>
   <main class="map-wrap" data-basemap="dark" aria-label="Live diffusion map">
     <div id="map"></div>
-    <div class="map-topnote"><span class="live-led"></span><span id="map-mode">SELECT POINT A</span></div>
+    <div class="map-topnote"><button class="panel-toggle" type="button" aria-controls="control-panel" aria-expanded="true" aria-label="Hide controls" title="Hide controls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span class="live-led"></span><span id="map-mode">SELECT POINT A</span></div>
     <div class="map-key" aria-label="Diffusion legend"><span class="key-line inactive"></span> Road <span class="key-line active"></span> <span>Fluid (blue → turquoise)</span> <span class="key-line route"></span> Inferred trace <span class="key-line radius"></span> 10 km radius from A</div>
   </main>
 </div>
+<script>
+  const panelToggle = document.querySelector(".panel-toggle");
+  panelToggle.addEventListener("click", () => {
+    const collapsed = document.querySelector(".layout").classList.toggle("panel-collapsed");
+    const label = collapsed ? "Show controls" : "Hide controls";
+    panelToggle.setAttribute("aria-expanded", String(!collapsed));
+    panelToggle.setAttribute("aria-label", label);
+    panelToggle.title = label;
+    // Leaflet's existing window resize handler refreshes the map and its layers.
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+  });
+</script>
 <noscript>Enable JavaScript to use the map and simulation.</noscript>
 </body>
 </html>
